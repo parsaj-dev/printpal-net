@@ -1,0 +1,41 @@
+<UserControl x:Class="PrintPal.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Reprint last" Command="{Binding ReprintLastCommand}" Style="{StaticResource PrimaryButton}" ToolTip="Ctrl+R" />
+            <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+            <Button Content="Clear history" Command="{Binding ClearAllCommand}" />
+        </StackPanel>
+        <ListBox Grid.Row="1" x:Name="Rows" ItemsSource="{Binding Entries}" BorderBrush="{StaticResource Border}"
+                 HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="64" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="{Binding Thumbnail, Converter={StaticResource BitmapConverter}}" MaxHeight="60" MaxWidth="56" Stretch="Uniform" />
+                        <StackPanel Grid.Column="1" Margin="10,0">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding When}" Style="{StaticResource MutedText}" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Reprint" Command="{Binding DataContext.ReprintCommand, ElementName=Rows}" CommandParameter="{Binding}" />
+                            <Button Content="Delete" Margin="0" Command="{Binding DataContext.DeleteCommand, ElementName=Rows}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+    </Grid>
+</UserControl>

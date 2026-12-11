@@ -1,0 +1,23 @@
+# Sample PrintPal configuration. The app writes its own copy to %APPDATA%\PrintPal\config.toml
+# on first save; every key is optional and bad values fall back to the defaults.
+# The printer names below are placeholders: use the names Windows shows for yours.
+
+printer = "Label Printer"
+thermal_printer = "Label Printer"      # smart routing: labels go here
+paper_printer = "Office Printer"       # smart routing: full-page documents go here
+smart_routing = false
+
+detect_dpi = 200
+print_dpi = 300
+crop_margin_inches = 0.08
+copies = 1
+split_nup = true
+
+auto_print = false
+auto_print_min_confidence = 0.85
+
+scale_mode = "fit"                     # fit | percent | size
+position = "center"
+
+sticker_prefix = "TAG"                 # date stickers print as "TAG 12/04"
+sticker_cut_guides = true

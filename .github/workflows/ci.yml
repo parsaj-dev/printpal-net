@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Engine and view models (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Fonts for the sticker renderer
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Demo run of the engine
+        shell: bash
+        run: |
+          dotnet run -c Release --project samples/PrintPal.Cli -- --demo out | tee demo.txt
+          grep -q "UPS 1Z999AA10123456784" demo.txt
+
+  windows:
+    name: Build, test, window smoke test, package (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+
+      - name: Publish
+        run: dotnet publish src/PrintPal.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish/PrintPal
+
+      - name: Open the window (smoke test)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath publish/PrintPal/PrintPal.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'The window did not open and close within 60 seconds.' }
+          if ($p.ExitCode -ne 0) { throw "Smoke test exited with code $($p.ExitCode)." }
+
+      - name: Zip
+        run: Compress-Archive -Path publish/PrintPal/* -DestinationPath PrintPal-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrintPal-win-x64
+          path: PrintPal-win-x64.zip
